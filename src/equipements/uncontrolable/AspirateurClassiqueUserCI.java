@@ -1,5 +1,6 @@
 package equipements.uncontrolable;
 
+import fr.sorbonne_u.alasca.physical_data.Measure;
 import fr.sorbonne_u.components.interfaces.OfferedCI;
 import fr.sorbonne_u.components.interfaces.RequiredCI;
 
@@ -28,7 +29,7 @@ extends		OfferedCI,
 
 	public AspirateurClassiqueMode	getMode() throws Exception;
 
-	public boolean		isMopActive() throws Exception;
+	public AspirateurClassiqueState		getMopState() throws Exception;
 
 	public void			turnOn() throws Exception;
 
@@ -41,4 +42,13 @@ extends		OfferedCI,
 	public void			activateMop() throws Exception;
 
 	public void			deactivateMop() throws Exception;
+
+	public Measure<Double>	getWaterLevel() throws Exception;
+
+	public void			refillWater() throws Exception;
+
+	public void			emptyWaterTank() throws Exception;
+
+	// waterTankEmpty() n'est pas offerte à l'utilisateur : c'est le
+	// simulateur qui l'appellera, à l'étape 3
 }

@@ -1,171 +1,170 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Descripteur du connecteur de la machine à café automatique.
-  Il explique au HEM comment traduire AdjustableCI (interface générique du HEM)
-  en appels à MachineCafeAutomatiqueExternalControlJava4CI (interface de la
-  machine). Schéma : control-adapter.rnc.
 
-  Les 3 modes correspondent à 3 paliers de puissance de la résistance :
-  mode k  =>  k/3 de la puissance maximale (environ 467 W, 933 W, 1400 W).
--->
 <control-adapter
     xmlns="http://www.sorbonne-universite.fr/alasca/control-adapter"
     uid="MCA-0001"
-    offered="equipments.modulable.MachineCafeAutomatiqueExternalControlJava4CI">
+    offered="equipements.modulable.MachineCafeAutomatiqueExternalControlJava4CI">
 
-  <consumption nominal="1400" min="0" max="1400"/>
+  <!-- Chaudière : 0 W en veille ou suspendue, 1500 W au maximum -->
+  <consumption min="0" nominal="1500" max="1500"/>
 
   <required>fr.sorbonne_u.exceptions.PreconditionException</required>
 
-  <!-- Variables du connecteur : nombre de modes, mode courant, suspension -->
   <instance-var modifiers="protected static" type="int" name="MAX_MODE"
                 static-init="3"/>
+  <instance-var modifiers="protected static" type="double"
+                name="MAX_ADMISSIBLE_DELTA" static-init="20.0"/>
   <instance-var modifiers="protected" type="int" name="currentMode"
-                static-init="MAX_MODE"/>
+                static-init="3"/>
   <instance-var modifiers="protected" type="boolean" name="isSuspended"
                 static-init="false"/>
 
-  <!-- Puissance (en watts) correspondant à un mode -->
-  <internal modifiers="protected" type="double" name="computePowerLevel">
+  <!-- Puissance (en watts) permise dans un mode -->
+  <internal modifiers="protected" type="double" name="powerOfMode">
     <parameter type="int" name="mode"/>
     <thrown>java.lang.Exception</thrown>
-    <body equipmentRef="machine">
-      if (mode &lt;= 0 || mode &gt; MAX_MODE) {
-        throw new fr.sorbonne_u.exceptions.PreconditionException("mode &gt; 0 &amp;&amp; mode &lt;= MAX_MODE");
+    <body equipmentRef="machine"><![CDATA[
+      if (mode < 1 || mode > MAX_MODE) {
+        throw new fr.sorbonne_u.exceptions.PreconditionException(
+                                          "mode >= 1 && mode <= MAX_MODE");
       }
-      double maxPowerLevel = machine.getMaxPowerLevelJava4();
-      return mode * maxPowerLevel / MAX_MODE;
-    </body>
+      return mode * machine.getMaxPowerLevelJava4() / MAX_MODE;
+    ]]></body>
   </internal>
 
-  <!-- Règle la puissance de la résistance (jamais au-dessus du maximum) -->
-  <internal modifiers="protected" type="void" name="setPowerLevel">
-    <parameter type="double" name="newPowerLevel"/>
+  <!-- Mémorise la consigne, puis l'applique si la machine n'est pas en veille -->
+  <internal modifiers="protected" type="boolean" name="applyMode">
+    <parameter type="int" name="modeIndex"/>
     <thrown>java.lang.Exception</thrown>
-    <body equipmentRef="machine">
-      if (newPowerLevel &lt; 0.0) {
-        throw new fr.sorbonne_u.exceptions.PreconditionException("newPowerLevel &gt;= 0.0");
+    <body equipmentRef="machine"><![CDATA[
+      currentMode = modeIndex;
+      boolean applied = false;
+      try {
+        if (machine.on()) {
+          machine.setCurrentPowerLevelJava4(powerOfMode(modeIndex));
+          applied = true;
+        }
+      } catch (Exception e) {
+        applied = false;
       }
-      double maxPowerLevel = machine.getMaxPowerLevelJava4();
-      if (newPowerLevel &gt; maxPowerLevel) {
-        newPowerLevel = maxPowerLevel;
-      }
-      machine.setCurrentPowerLevelJava4(newPowerLevel);
-    </body>
-  </internal>
-
-  <!-- Applique à la machine la puissance d'un mode -->
-  <internal modifiers="protected" type="void"
-            name="computeAndSetNewPowerLevel">
-    <parameter type="int" name="newMode"/>
-    <thrown>java.lang.Exception</thrown>
-    <body equipmentRef="machine">
-      setPowerLevel(computePowerLevel(newMode));
-    </body>
+      return applied;
+    ]]></body>
   </internal>
 
   <maxMode>
-    <body>
+    <body><![CDATA[
       return MAX_MODE;
-    </body>
+    ]]></body>
   </maxMode>
 
   <upMode>
-    <body>
-      if (isSuspended) {
-        return false;
+    <body><![CDATA[
+      if (isSuspended || currentMode >= MAX_MODE) {
+        throw new fr.sorbonne_u.exceptions.PreconditionException(
+                                  "!suspended() && currentMode() < maxMode()");
       }
-      try {
-        computeAndSetNewPowerLevel(currentMode + 1);
-        currentMode++;
-      } catch (Exception e) {
-        return false;
-      }
-      return true;
-    </body>
+      return applyMode(currentMode + 1);
+    ]]></body>
   </upMode>
 
   <downMode>
-    <body>
-      if (isSuspended) {
-        return false;
+    <body><![CDATA[
+      if (isSuspended || currentMode <= 1) {
+        throw new fr.sorbonne_u.exceptions.PreconditionException(
+                                  "!suspended() && currentMode() > 1");
       }
-      try {
-        computeAndSetNewPowerLevel(currentMode - 1);
-        currentMode--;
-      } catch (Exception e) {
-        return false;
-      }
-      return true;
-    </body>
+      return applyMode(currentMode - 1);
+    ]]></body>
   </downMode>
 
   <setMode>
     <parameter name="modeIndex"/>
-    <body>
-      if (isSuspended) {
-        return false;
+    <body><![CDATA[
+      if (isSuspended || modeIndex < 1 || modeIndex > MAX_MODE) {
+        throw new fr.sorbonne_u.exceptions.PreconditionException(
+                  "!suspended() && modeIndex >= 1 && modeIndex <= maxMode()");
       }
-      try {
-        computeAndSetNewPowerLevel(modeIndex);
-        currentMode = modeIndex;
-      } catch (Exception e) {
-        return false;
-      }
-      return true;
-    </body>
+      return applyMode(modeIndex);
+    ]]></body>
   </setMode>
 
+  <!-- Pendant une suspension : le mode qui sera rétabli à la reprise -->
   <currentMode>
-    <body>
+    <body><![CDATA[
       return currentMode;
-    </body>
+    ]]></body>
   </currentMode>
 
   <getModeConsumption>
     <parameter name="modeIndex"/>
-    <body>
-      return computePowerLevel(modeIndex);
-    </body>
+    <body><![CDATA[
+      return powerOfMode(modeIndex);
+    ]]></body>
   </getModeConsumption>
 
   <suspended>
-    <body>
+    <body><![CDATA[
       return isSuspended;
-    </body>
+    ]]></body>
   </suspended>
 
-  <!-- Suspendre = couper la résistance (puissance à 0) -->
+  <!-- Suspendre = couper la chaudière, seulement si la phase le permet -->
   <suspend>
-    <body equipmentRef="machine">
-      try {
-        machine.setCurrentPowerLevelJava4(0.0);
-        isSuspended = true;
-      } catch (Exception e) {
-        return false;
+    <body equipmentRef="machine"><![CDATA[
+      if (isSuspended) {
+        throw new fr.sorbonne_u.exceptions.PreconditionException(
+                                                            "!suspended()");
       }
-      return true;
-    </body>
+      boolean done = false;
+      try {
+        if (machine.on() && machine.isSuspendable()) {
+          machine.setCurrentPowerLevelJava4(0.0);
+          isSuspended = true;
+          done = true;
+        }
+      } catch (Exception e) {
+        done = false;
+      }
+      return done;
+    ]]></body>
   </suspend>
 
-  <!-- Reprendre = remettre la puissance du mode courant -->
+  <!-- Reprendre = remettre la puissance du mode courant ; rien à rétablir si
+       l'utilisateur a éteint la machine entre-temps -->
   <resume>
-    <body equipmentRef="machine">
+    <body equipmentRef="machine"><![CDATA[
+      if (!isSuspended) {
+        throw new fr.sorbonne_u.exceptions.PreconditionException(
+                                                            "suspended()");
+      }
+      boolean done = true;
       try {
-        computeAndSetNewPowerLevel(currentMode);
+        if (machine.on()) {
+          machine.setCurrentPowerLevelJava4(powerOfMode(currentMode));
+        }
         isSuspended = false;
       } catch (Exception e) {
-        return false;
+        done = false;
       }
-      return true;
-    </body>
+      return done;
+    ]]></body>
   </resume>
 
-  <!-- Aucune information sur la température côté externe : jamais urgent -->
+  <!-- Plus l'eau est loin de sa consigne, plus il est urgent de reprendre -->
   <emergency>
-    <body>
-      return 0.0;
-    </body>
+    <body equipmentRef="machine"><![CDATA[
+      if (!isSuspended) {
+        throw new fr.sorbonne_u.exceptions.PreconditionException(
+                                                            "suspended()");
+      }
+      double ret = 0.0;
+      if (machine.on()) {
+        double delta = machine.getTargetTemperatureJava4()
+                       - machine.getCurrentTemperatureJava4();
+        ret = Math.max(0.0, Math.min(1.0, delta / MAX_ADMISSIBLE_DELTA));
+      }
+      return ret;
+    ]]></body>
   </emergency>
 
 </control-adapter>

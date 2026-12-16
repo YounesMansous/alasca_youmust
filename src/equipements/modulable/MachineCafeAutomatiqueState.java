@@ -1,14 +1,16 @@
 package equipements.modulable;
 
+/**
+ * Les phases de la machine à café, dans l'ordre du cycle.
+ */
 public enum MachineCafeAutomatiqueState {
-	OFF, //éteint
-	AWAITING, //allumée mais en attente d'un choix
-	WARMING_UP, // chaudière à fond
-	RINSING, // chaudière et pompe (rinçage automatique au démarrage)
-	GRINDING, // mise en marche du broyeur
-	PRE_INFUSION, // pompe à faible débit
-	STEAMING, // chaudière vapeur pour les boissons lactées
-	READY_HOT, // maintien au chaud (thermostat)
-	BREWING, // pompe et chaudière
-	ECO_STANDBY, // maintien à température réduite
+	OFF,			// veille : la machine attend qu'on appuie sur Start
+	WARMING_UP,		// chaudière à fond, jusqu'à la température de travail
+	RINSING,		// chaudière et pompe (rinçage automatique après la chauffe)
+	GRINDING,		// broyeur en marche
+	PRE_INFUSION,	// pompe à faible débit
+	BREWING,		// pompe et chaudière : infusion de la boisson
+	STEAMING,		// chaudière vapeur, pour les boissons au lait
+	READY_HOT,		// boisson servie, maintien au chaud (thermostat)
+	ECO_STANDBY		// maintien à température réduite
 }

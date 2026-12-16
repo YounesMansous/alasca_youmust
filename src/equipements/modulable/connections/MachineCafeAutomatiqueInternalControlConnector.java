@@ -111,20 +111,6 @@ implements	MachineCafeAutomatiqueInternalControlCI
 	}
 
 	@Override
-	public boolean isAwaiting() throws Exception {
-		// TODO Auto-generated method stub
-		return ((MachineCafeAutomatiqueInternalControlCI)this.offering).
-				isAwaiting();
-	}
-
-	@Override
-	public boolean startWarming() throws Exception {
-		// TODO Auto-generated method stub
-		return ((MachineCafeAutomatiqueInternalControlCI)this.offering).
-				startWarming();
-	}
-
-	@Override
 	public boolean isWarmingUp() throws Exception {
 		// TODO Auto-generated method stub
 		return ((MachineCafeAutomatiqueInternalControlCI)this.offering).

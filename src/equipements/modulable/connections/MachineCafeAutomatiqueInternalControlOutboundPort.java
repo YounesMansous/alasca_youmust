@@ -129,18 +129,6 @@ implements	MachineCafeAutomatiqueInternalControlCI
 	}
 
 	@Override
-	public boolean isAwaiting() throws Exception {
-		return ((MachineCafeAutomatiqueInternalControlCI)this.getConnector()).
-				isAwaiting();
-	}
-
-	@Override
-	public boolean startWarming() throws Exception {
-		return ((MachineCafeAutomatiqueInternalControlCI)this.getConnector()).
-				startWarming();
-	}
-
-	@Override
 	public boolean isWarmingUp() throws Exception {
 		return ((MachineCafeAutomatiqueInternalControlCI)this.getConnector()).
 				isWarmingUp();

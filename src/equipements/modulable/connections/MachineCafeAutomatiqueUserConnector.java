@@ -3,6 +3,7 @@ package equipements.modulable.connections;
 import equipements.modulable.MachineCafeAutomatiqueDrink;
 import equipements.modulable.MachineCafeAutomatiqueIntensity;
 import equipements.modulable.MachineCafeAutomatiqueSize;
+import equipements.modulable.MachineCafeAutomatiqueStartResult;
 import equipements.modulable.MachineCafeAutomatiqueUserCI;
 import fr.sorbonne_u.components.connectors.AbstractConnector;
 
@@ -14,6 +15,12 @@ public class MachineCafeAutomatiqueUserConnector
 extends		AbstractConnector
 implements	MachineCafeAutomatiqueUserCI
 {
+
+	@Override
+	public MachineCafeAutomatiqueStartResult pressStart() throws Exception
+	{
+		return ((MachineCafeAutomatiqueUserCI)this.offering).pressStart();
+	}
 
 	@Override
 	public void switchOff() throws Exception

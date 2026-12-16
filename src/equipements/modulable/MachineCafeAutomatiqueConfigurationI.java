@@ -60,6 +60,7 @@ public interface MachineCafeAutomatiqueConfigurationI {
 				"TENSION_UNIT != null");
 		ret &= AssertionChecking.checkStaticInvariant(TEMPERATURE_UNIT != null, MachineCafeAutomatiqueConfigurationI.class, "TEMPERATURE_UNIT != null");
 		ret &= AssertionChecking.checkStaticInvariant(LEQUID_UNIT != null, MachineCafeAutomatiqueConfigurationI.class, "LEQUID_UNIT != null");
+		ret &= AssertionChecking.checkStaticInvariant(WEIGHT_UNIT != null, MachineCafeAutomatiqueConfigurationI.class, "WEIGHT_UNIT != null");
 		ret &= AssertionChecking.checkStaticInvariant(
 				WATER_TANK_CAPACITY != null && WATER_TANK_CAPACITY.getMeasurementUnit().equals(LEQUID_UNIT) && WATER_TANK_CAPACITY.getData() == 1.8,
 				MachineCafeAutomatiqueConfigurationI.class,
@@ -82,18 +83,23 @@ public interface MachineCafeAutomatiqueConfigurationI {
 				TENSION != null && TENSION.getMeasurementUnit().equals(TENSION_UNIT) && TENSION.getData() == 220.0,
 				MachineCafeAutomatiqueConfigurationI.class,
 				"TENSION != null && TENSION.getMeasurementUnit().equals(TENSION_UNIT) && TENSION.getData() == 220.0");
+		ret &= AssertionChecking.checkStaticInvariant(MIN_TARGET_TEMPERATURE != null &&
+				MIN_TARGET_TEMPERATURE.getMeasurementUnit().equals(
+						TEMPERATURE_UNIT),
+				MachineCafeAutomatiqueConfigurationI.class,
+				"MIN_TARGET_TEMPERATURE != null && "
+				+ "MIN_TARGET_TEMPERATURE.getMeasurementUnit().equals(TEMPERATURE_UNIT)");
 		ret &= AssertionChecking.checkStaticInvariant(MAX_TARGET_TEMPERATURE != null &&
 				MAX_TARGET_TEMPERATURE.getMeasurementUnit().equals(
 						TEMPERATURE_UNIT),
-				MachineCafeAutomatiqueConfigurationI.class, "M_TARGET_TEMPERATURE != null &&\r\n"
-						+ "				MAX_TARGET_TEMPERATURE.getMeasurementUnit().equals(\r\n"
-						+ "						TEMPERATURE_UNIT)");
-		ret &= AssertionChecking.checkStaticInvariant(MAX_TARGET_TEMPERATURE != null &&
-				MAX_TARGET_TEMPERATURE.getMeasurementUnit().equals(
-						TEMPERATURE_UNIT),
-				MachineCafeAutomatiqueConfigurationI.class, "MAX_TARGET_TEMPERATURE != null &&\r\n"
-						+ "				MAX_TARGET_TEMPERATURE.getMeasurementUnit().equals(\r\n"
-						+ "						TEMPERATURE_UNIT)");
+				MachineCafeAutomatiqueConfigurationI.class,
+				"MAX_TARGET_TEMPERATURE != null && "
+				+ "MAX_TARGET_TEMPERATURE.getMeasurementUnit().equals(TEMPERATURE_UNIT)");
+		// La plage de consigne n'est pas vide
+		ret &= AssertionChecking.checkStaticInvariant(
+				MIN_TARGET_TEMPERATURE.getData() < MAX_TARGET_TEMPERATURE.getData(),
+				MachineCafeAutomatiqueConfigurationI.class,
+				"MIN_TARGET_TEMPERATURE < MAX_TARGET_TEMPERATURE");
 
 		return ret;
 	}

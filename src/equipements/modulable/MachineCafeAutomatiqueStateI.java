@@ -68,11 +68,9 @@ public interface MachineCafeAutomatiqueStateI extends MachineCafeAutomatiqueConf
 				instance,
 				"				instance.getTargetTemperature().getData() >= MIN_TARGET_TEMPERATURE.getData() &&\r\n"
 				+ "				instance.getTargetTemperature().getData() <= MAX_TARGET_TEMPERATURE.getData()");
-		ret &= AssertionChecking.checkInvariant(
-				instance.on() || instance.getSelectedDrink() == null,
-				MachineCafeAutomatiqueStateI.class,
-				instance,
-				"instance.on() || instance.getSelectedDrink() == null");
+		// La boisson choisie est mémorisée, même éteinte : elle peut donc être
+		// nulle (rien choisi encore) ou non, quel que soit l'état. Seules la
+		// taille et l'intensité ont toujours une valeur.
 		ret &= AssertionChecking.checkInvariant(
 				instance.getSelectedIntensity() != null && instance.getSelectedSize() != null,
 				MachineCafeAutomatiqueStateI.class,

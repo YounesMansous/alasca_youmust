@@ -1,9 +1,5 @@
 package equipements.modulable.connections;
 
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.RejectedExecutionException;
-
 import equipements.modulable.MachineCafeAutomatiqueInternalControlCI;
 import equipements.modulable.MachineCafeAutomatiqueInternalControlI;
 import equipements.modulable.MachineCafeAutomatiqueDrink;
@@ -105,13 +101,6 @@ implements	MachineCafeAutomatiqueInternalControlCI
 
 	// Test de la phase courante
 	@Override
-	public boolean isAwaiting() throws Exception
-	{
-		return this.getOwner().handleRequest(
-				o -> ((MachineCafeAutomatiqueInternalControlI)o).isAwaiting());
-	}
-
-	@Override
 	public boolean isReady() throws Exception
 	{
 		return this.getOwner().handleRequest(
@@ -169,13 +158,6 @@ implements	MachineCafeAutomatiqueInternalControlCI
 		// TODO Auto-generated method stub
 		return this.getOwner().handleRequest(
 				o -> ((MachineCafeAutomatiqueInternalControlI)o).endHeating());
-	}
-
-	@Override
-	public boolean startWarming() throws Exception {
-		// TODO Auto-generated method stub
-		return this.getOwner().handleRequest(
-				o -> ((MachineCafeAutomatiqueInternalControlI)o).startWarming());
 	}
 
 	@Override

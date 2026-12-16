@@ -13,5 +13,10 @@ public enum AspirateurClassiqueState
 	/** vacuum cleaner is on.												*/
 	ON,
 	/** vacuum cleaner is off.												*/
-	OFF
+	OFF,
+	/** vacuum cleaner mop is on.												*/
+	MOP_ON,
+	/** vacuum cleaner mop is off.												*/
+	MOP_OFF
+	
 }

@@ -20,7 +20,9 @@ extends	OfferedCI,
 	public void chooseCoffeeIntensity(MachineCafeAutomatiqueIntensity choice) throws Exception;
 
 	public void chooseCoffeeSize(MachineCafeAutomatiqueSize choice) throws Exception;
-	
+
+	public MachineCafeAutomatiqueStartResult pressStart() throws Exception;
+
 	public void refillWater() throws Exception;
 	
 	public void refillMilk() throws Exception;

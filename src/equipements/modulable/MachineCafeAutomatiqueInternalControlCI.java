@@ -44,10 +44,6 @@ MachineCafeAutomatiqueConfigurationI{
 	
 	public boolean endHeating() throws Exception;
 	
-	public boolean isAwaiting() throws Exception;
-	
-	public boolean startWarming() throws Exception;
-	
 	public boolean isWarmingUp() throws Exception;
 	
 	public boolean startRinsing() throws Exception;

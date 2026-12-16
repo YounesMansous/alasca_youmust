@@ -3,6 +3,7 @@ package equipements.uncontrolable.connections;
 import equipements.uncontrolable.AspirateurClassiqueMode;
 import equipements.uncontrolable.AspirateurClassiqueState;
 import equipements.uncontrolable.AspirateurClassiqueUserCI;
+import fr.sorbonne_u.alasca.physical_data.Measure;
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractOutboundPort;
 
@@ -45,9 +46,9 @@ implements	AspirateurClassiqueUserCI
 	}
 
 	@Override
-	public boolean		isMopActive() throws Exception
+	public AspirateurClassiqueState		getMopState() throws Exception
 	{
-		return ((AspirateurClassiqueUserCI)this.getConnector()).isMopActive();
+		return ((AspirateurClassiqueUserCI)this.getConnector()).getMopState();
 	}
 
 	@Override
@@ -84,5 +85,23 @@ implements	AspirateurClassiqueUserCI
 	public void			deactivateMop() throws Exception
 	{
 		((AspirateurClassiqueUserCI)this.getConnector()).deactivateMop();
+	}
+
+	@Override
+	public Measure<Double>	getWaterLevel() throws Exception
+	{
+		return ((AspirateurClassiqueUserCI)this.getConnector()).getWaterLevel();
+	}
+
+	@Override
+	public void			refillWater() throws Exception
+	{
+		((AspirateurClassiqueUserCI)this.getConnector()).refillWater();
+	}
+
+	@Override
+	public void			emptyWaterTank() throws Exception
+	{
+		((AspirateurClassiqueUserCI)this.getConnector()).emptyWaterTank();
 	}
 }

@@ -3,10 +3,12 @@ import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
 import equipements.hem.HEM;
-import equipements.simple.hotte.Hotte;
-import equipements.simple.hotte.HotteTester;
-import equipements.variable.refrigerateur.Refrigerateur;
-import equipements.variable.refrigerateur.RefrigerateurTester;
+import equipements.modulable.MachineCafeAutomatique;
+import equipements.modulable.MachineCafeAutomatiqueUnitTester;
+import equipements.simple.Hotte;
+import equipements.simple.HotteTester;
+import equipements.variable.Refrigerateur;
+import equipements.variable.RefrigerateurTester;
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.cvm.AbstractCVM;
 import fr.sorbonne_u.components.exceptions.BCMException;
@@ -116,6 +118,12 @@ extends		AbstractCVM{
 		Refrigerateur.VERBOSE = true;
 		Refrigerateur.X_RELATIVE_POSITION = 1;
 		Refrigerateur.Y_RELATIVE_POSITION = 3;
+		MachineCafeAutomatiqueUnitTester.VERBOSE = true;
+		MachineCafeAutomatiqueUnitTester.X_RELATIVE_POSITION = 2;
+		MachineCafeAutomatiqueUnitTester.Y_RELATIVE_POSITION = 2;
+		MachineCafeAutomatique.VERBOSE = true;
+		MachineCafeAutomatique.X_RELATIVE_POSITION = 2;
+		MachineCafeAutomatique.Y_RELATIVE_POSITION = 3;
 
 		assert	CVMIntegrationTest.implementationInvariants(this) :
 				new InvariantException(
@@ -182,6 +190,19 @@ extends		AbstractCVM{
 		// by a simulation of users' actions.
 		AbstractComponent.createComponent(
 				RefrigerateurTester.class.getCanonicalName(),
+				new Object[]{false});
+
+		// La machine reçoit l'URI du service d'enregistrement du HEM : elle
+		// s'enregistrera elle-même au premier Start
+		AbstractComponent.createComponent(
+				MachineCafeAutomatique.class.getCanonicalName(),
+				new Object[]{HEM.REGISTRATION_INBOUND_PORT_URI});
+
+		// Le tester de la machine à café joue ici l'utilisateur et le
+		// contrôleur interne : il lance un café, le fait aller jusqu'au
+		// maintien au chaud, puis éteint la machine (mode intégration)
+		AbstractComponent.createComponent(
+				MachineCafeAutomatiqueUnitTester.class.getCanonicalName(),
 				new Object[]{false});
 
 		AbstractComponent.createComponent(

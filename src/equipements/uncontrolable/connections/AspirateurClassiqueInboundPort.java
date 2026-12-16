@@ -4,6 +4,7 @@ import equipements.uncontrolable.AspirateurClassiqueImplementationI;
 import equipements.uncontrolable.AspirateurClassiqueMode;
 import equipements.uncontrolable.AspirateurClassiqueState;
 import equipements.uncontrolable.AspirateurClassiqueUserCI;
+import fr.sorbonne_u.alasca.physical_data.Measure;
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractInboundPort;
 import fr.sorbonne_u.exceptions.PreconditionException;
@@ -54,10 +55,10 @@ implements	AspirateurClassiqueUserCI
 	}
 
 	@Override
-	public boolean		isMopActive() throws Exception
+	public AspirateurClassiqueState		getMopState() throws Exception
 	{
 		return this.getOwner().handleRequest(
-				o -> ((AspirateurClassiqueImplementationI)o).isMopActive());
+				o -> ((AspirateurClassiqueImplementationI)o).getMopState());
 	}
 
 	@Override
@@ -110,6 +111,31 @@ implements	AspirateurClassiqueUserCI
 	{
 		this.getOwner().handleRequest(
 				o -> {	((AspirateurClassiqueImplementationI)o).deactivateMop();
+						return null;
+				});
+	}
+
+	@Override
+	public Measure<Double>	getWaterLevel() throws Exception
+	{
+		return this.getOwner().handleRequest(
+				o -> ((AspirateurClassiqueImplementationI)o).getWaterLevel());
+	}
+
+	@Override
+	public void			refillWater() throws Exception
+	{
+		this.getOwner().handleRequest(
+				o -> {	((AspirateurClassiqueImplementationI)o).refillWater();
+						return null;
+				});
+	}
+
+	@Override
+	public void			emptyWaterTank() throws Exception
+	{
+		this.getOwner().handleRequest(
+				o -> {	((AspirateurClassiqueImplementationI)o).emptyWaterTank();
 						return null;
 				});
 	}

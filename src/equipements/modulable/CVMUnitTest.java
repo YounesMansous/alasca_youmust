@@ -4,14 +4,6 @@ import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.cvm.AbstractCVM;
 import fr.sorbonne_u.components.exceptions.BCMException;
 
-/**
- * La classe <code>CVMUnitTest</code> déploie la machine à café et son tester
- * pour exécuter les tests unitaires dans une seule JVM.
- *
- * <p>Created on : 2026-10-13</p>
- *
- * @author	ALASCA youmust team
- */
 public class CVMUnitTest
 extends		AbstractCVM
 {
@@ -36,7 +28,7 @@ extends		AbstractCVM
 				new Object[]{});
 		AbstractComponent.createComponent(
 				MachineCafeAutomatiqueUnitTester.class.getCanonicalName(),
-				new Object[]{});
+				new Object[]{true});
 
 		super.deploy();
 	}

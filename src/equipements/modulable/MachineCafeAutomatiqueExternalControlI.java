@@ -34,14 +34,12 @@ MachineCafeAutomatiqueStateI {
 		        "instance.getCurrentPowerLevel().getMeasurementUnit().equals(POWER_UNIT)");
 		ret &= AssertionChecking.checkInvariant(
 		        instance.isSuspendable() ==
-		            (instance.getState() == MachineCafeAutomatiqueState.AWAITING
+		            (instance.getState() == MachineCafeAutomatiqueState.WARMING_UP
 		             || instance.getState() == MachineCafeAutomatiqueState.READY_HOT
 		             || instance.getState() == MachineCafeAutomatiqueState.ECO_STANDBY),
 		        MachineCafeAutomatiqueExternalControlI.class, instance,
-		        "		        instance.isSuspendable() ==\r\n"
-		        + "		            (instance.getState() == MachineCafeAutomatiqueState.AWAITING\r\n"
-		        + "		             || instance.getState() == MachineCafeAutomatiqueState.READY_HOT\r\n"
-		        + "		             || instance.getState() == MachineCafeAutomatiqueState.ECO_STANDBY)");
+		        "isSuspendable() == (getState() == WARMING_UP || READY_HOT || "
+		        + "ECO_STANDBY)");
 		ret &= AssertionChecking.checkInvariant(
 				instance.getMaxPowerLevel().getData().equals(MAX_POWER_LEVEL.getData()),
 		        MachineCafeAutomatiqueExternalControlI.class, instance,
@@ -50,7 +48,16 @@ MachineCafeAutomatiqueStateI {
 				!(instance.on() && !instance.isSuspendable()) || instance.getCurrentPowerLevel().getData() > 0.0,
 		        MachineCafeAutomatiqueExternalControlI.class, instance,
 		        "!(instance.on() && !instance.isSuspendable()) || instance.getCurrentPowerLevel().getData() > 0.0");
-		
+		// En veille, la machine n'est plus pilotée par le HEM : la puissance
+		// permise revient au maximum (sinon Start renverrait NO_POWER pour
+		// toujours, puisque le HEM ne peut plus la régler)
+		ret &= AssertionChecking.checkInvariant(
+				instance.on() ||
+					instance.getCurrentPowerLevel().getData().equals(
+												MAX_POWER_LEVEL.getData()),
+		        MachineCafeAutomatiqueExternalControlI.class, instance,
+		        "!on() implique getCurrentPowerLevel() == MAX_POWER_LEVEL");
+
 		return ret;
 	}
 	

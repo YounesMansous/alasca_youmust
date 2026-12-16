@@ -3,6 +3,7 @@ package equipements.modulable.connections;
 import equipements.modulable.MachineCafeAutomatiqueDrink;
 import equipements.modulable.MachineCafeAutomatiqueIntensity;
 import equipements.modulable.MachineCafeAutomatiqueSize;
+import equipements.modulable.MachineCafeAutomatiqueStartResult;
 import equipements.modulable.MachineCafeAutomatiqueUserCI;
 import equipements.modulable.MachineCafeAutomatiqueUserI;
 import fr.sorbonne_u.components.ComponentI;
@@ -37,6 +38,13 @@ implements	MachineCafeAutomatiqueUserCI
 		assert	owner instanceof MachineCafeAutomatiqueUserI :
 				new PreconditionException(
 						"owner instanceof MachineCafeAutomatiqueUserI");
+	}
+
+	@Override
+	public MachineCafeAutomatiqueStartResult pressStart() throws Exception
+	{
+		return this.getOwner().handleRequest(
+				o -> ((MachineCafeAutomatiqueUserI)o).pressStart());
 	}
 
 	@Override

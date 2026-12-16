@@ -7,7 +7,7 @@ public interface MachineCafeAutomatiqueInternalControlI extends
 MachineCafeAutomatiqueStateI{
 
 	
-	public static boolean staticInvariant() {
+	public static boolean staticInvariants() {
 		boolean ret = true;
 		ret &= MachineCafeAutomatiqueConfigurationI.staticInvariants();
 		return ret;
@@ -20,10 +20,6 @@ MachineCafeAutomatiqueStateI{
 
 		boolean ret = true;
 		ret &= MachineCafeAutomatiqueStateI.invariants(instance);
-		ret &= AssertionChecking.checkInvariant(
-				instance.isAwaiting() == (instance.getState() == MachineCafeAutomatiqueState.AWAITING),
-						MachineCafeAutomatiqueInternalControlI.class, instance,
-						"isAwaiting() == (getState() == AWAITING)");
 		ret &= AssertionChecking.checkInvariant(
 				instance.isWarmingUp() == (instance.getState() == MachineCafeAutomatiqueState.WARMING_UP),
 						MachineCafeAutomatiqueInternalControlI.class, instance,
@@ -65,9 +61,9 @@ MachineCafeAutomatiqueStateI{
 				MachineCafeAutomatiqueInternalControlI.class, instance,  
 				"instance.isSteaming() implique instance.getSelectedDrink() ==  MachineCafeAutomatiqueDrink.LATTE || instance.getSelectedDrink() ==  MachineCafeAutomatiqueDrink.CAPPUCCINO");
 		ret &= AssertionChecking.checkInvariant(
-		        !(instance.isAwaiting() || instance.isWarmingUp() || instance.isRinsing() || instance.isGrinding() || instance.isInfusing() || instance.isSteaming() || instance.isBrewing()) || instance.getSelectedDrink() != null,
+		        !(instance.isWarmingUp() || instance.isRinsing() || instance.isGrinding() || instance.isInfusing() || instance.isSteaming() || instance.isBrewing()) || instance.getSelectedDrink() != null,
 		        MachineCafeAutomatiqueInternalControlI.class, instance,
-		        "(instance.isAwaiting() || instance.isWarmingUp() || instance.isRinsing() || instance.isGrinding() || instance.isInfusing() || instance.isSteaming() || instance.isBrewing()) implique instance.getSelectedDrink() != null");
+		        "phase du cycle (WARMING_UP ... STEAMING) implique getSelectedDrink() != null");
 		return ret;
 	}
 	
@@ -77,16 +73,37 @@ MachineCafeAutomatiqueStateI{
 	
 	public boolean endHeating();
 	
-	public boolean isAwaiting();
-	
-	public boolean startWarming();
-	
+	// Le cycle est lancé par le bouton Start de l'utilisateur (UserI.pressStart()),
+	// qui fait passer la machine en WARMING_UP (froide) ou en GRINDING
+	// (déjà chaude). Le contrôleur interne fait ensuite avancer les phases.
+
 	public boolean isWarmingUp();
-	
+
+	/**
+	 * termine la chauffe (température atteinte) et lance le rinçage.
+	 *
+	 * <pre>
+	 * pre	{@code true}	// renvoie false si la transition est impossible
+	 * post	{@code !return || getState() == RINSING}
+	 * </pre>
+	 *
+	 * @return	vrai si la machine était en WARMING_UP et que le HEM ne la
+	 *			suspend pas (puissance > 0).
+	 */
 	public boolean startRinsing();
-	
+
 	public boolean isRinsing();
-	
+
+	/**
+	 * termine le rinçage et lance le broyage.
+	 *
+	 * <pre>
+	 * pre	{@code true}	// renvoie false si la transition est impossible
+	 * post	{@code !return || getState() == GRINDING}
+	 * </pre>
+	 *
+	 * @return	vrai si la machine était en RINSING.
+	 */
 	public boolean startGrinding();
 	
 	public boolean isGrinding();
